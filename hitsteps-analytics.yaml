@@ -1,0 +1,15 @@
+enabled: true
+tracking_enabled: false
+tracking_code: ''
+exclude_paths: []
+name: Hitsteps Analytics
+version: 0.1.2
+description: Add the Hitsteps visitor analytics tag to public Grav pages.
+icon: line-chart
+author:
+  name: Hitsteps
+  url: https://www.hitsteps.com/
+homepage: https://www.hitsteps.com/plugin/?type=grav&utm_source=grav&utm_medium=plugin&utm_campaign=grav_plugin_signup
+keywords: [analytics, statistics, tracking]
+bugs: https://www.hitsteps.com/support.php?utm_source=grav&utm_medium=plugin
+license: MIT
