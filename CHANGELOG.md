@@ -1,3 +1,10 @@
+# v0.1.3
+## 12/10/2026
+
+1. [](#bugfix)
+    * Let Grav Consent manage the Hitsteps loader under Analytics when the consent plugin is enabled.
+    * Explain where the tracking script loads from and what visitor cookies it can set.
+
 # v0.1.2
 ## 12/08/2026
 

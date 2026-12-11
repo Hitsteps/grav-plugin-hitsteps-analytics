@@ -3,7 +3,7 @@ tracking_enabled: false
 tracking_code: ''
 exclude_paths: []
 name: Hitsteps Analytics
-version: 0.1.2
+version: 0.1.3
 description: Add the Hitsteps visitor analytics tag to public Grav pages.
 icon: line-chart
 author:

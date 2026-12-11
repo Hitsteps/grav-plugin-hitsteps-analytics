@@ -3,6 +3,9 @@
 namespace Grav\Plugin;
 
 use Grav\Common\Plugin;
+use Grav\Plugin\Consent\Consent;
+use Grav\Plugin\Consent\Service;
+use RocketTheme\Toolbox\Event\Event;
 
 /**
  * Adds the standard Hitsteps tracker to selected public HTML pages.
@@ -11,16 +14,30 @@ use Grav\Common\Plugin;
  */
 class HitstepsAnalyticsPlugin extends Plugin
 {
+    private const SERVICE_ID = 'hitsteps-analytics';
+    private const LOADER = 'https://edgecdnplus.com/code?code=';
+
+    public static function getSubscribedEvents(): array
+    {
+        return [
+            'onTwigSiteVariables' => ['onTwigSiteVariables', 0],
+            'onConsentRegisterServices' => ['onConsentRegisterServices', 0],
+        ];
+    }
+
+    public function onConsentRegisterServices(Event $event): void
+    {
+        $category = $event['categories']?->get('analytics');
+        if ($category && !$category->required && $this->trackingCode() !== null) {
+            $event['services']->add(self::SERVICE_ID, self::consentService());
+        }
+    }
+
     public function onTwigSiteVariables(): void
     {
-        $settings = $this->config();
+        $code = $this->trackingCode();
         $path = trim((string)($this->grav['uri']->path() ?? ''), '/');
-        if (empty($settings['tracking_enabled']) || $this->isAdmin() || $this->isAdminPath($path)) {
-            return;
-        }
-
-        $code = self::normalizeCode($settings['tracking_code'] ?? '');
-        if ($code === null) {
+        if ($code === null || $this->isAdmin() || $this->isAdminPath($path)) {
             return;
         }
 
@@ -29,7 +46,7 @@ class HitstepsAnalyticsPlugin extends Plugin
             return;
         }
 
-        if ($this->isExcludedPath($path, $settings['exclude_paths'] ?? [])) {
+        if ($this->isExcludedPath($path, $this->config()['exclude_paths'] ?? [])) {
             return;
         }
 
@@ -37,10 +54,51 @@ class HitstepsAnalyticsPlugin extends Plugin
             return;
         }
 
+        $url = self::LOADER . $code;
+        if ($this->grav['config']->get('plugins.consent.enabled', false)) {
+            // Keep the normal loader off even if the configured consent extension cannot boot.
+            if (class_exists(Consent::class) && is_callable([Consent::class, 'services'])) {
+                $services = Consent::services();
+                $service = $services->get(self::SERVICE_ID);
+                if ($service && $service->source === Service::SOURCE_PLUGIN && $service->owner === self::SERVICE_ID) {
+                    // Keep the service ID stable on every route, including the decision endpoint.
+                    // Add its script only after this page has passed the existing loader checks.
+                    $services->remove(self::SERVICE_ID);
+                    $services->add(self::SERVICE_ID, self::consentService($url));
+
+                    // Dynamic Consent can emit an executable tag on the server for returning opt-ins.
+                    // Prevent a shared cache from serving that response to another visitor.
+                    if ($page && $this->grav['config']->get('plugins.consent.render_mode') === 'dynamic') {
+                        $page->cacheControl('private, no-store');
+                    }
+                }
+            }
+            return;
+        }
+
         $this->grav['assets']->addJs(
-            'https://edgecdnplus.com/code?code=' . $code,
+            $url,
             ['group' => 'head', 'loading' => 'async', 'pipeline' => false, 'timestamp' => false]
         );
+    }
+
+    private function trackingCode(): ?string
+    {
+        $settings = $this->config();
+        return empty($settings['tracking_enabled']) ? null : self::normalizeCode($settings['tracking_code'] ?? '');
+    }
+
+    private static function consentService(?string $url = null): array
+    {
+        return [
+            'category' => 'analytics',
+            'name' => 'Hitsteps Analytics',
+            'description' => 'Measures visits and page activity. The loader at edgecdnplus.com may set a third-party visitor cookie.',
+            'provider' => 'Hitsteps',
+            'privacy_url' => 'https://www.hitsteps.com/privacy.php',
+            'owner' => self::SERVICE_ID,
+            'scripts' => $url === null ? [] : [['src' => $url, 'async' => true]],
+        ];
     }
 
     /** Match a real executable tag in page content, but not a URL in prose or a code sample. */
