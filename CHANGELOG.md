@@ -1,3 +1,9 @@
+# v0.1.4
+## 12/22/2026
+
+1. [](#bugfix)
+    * Clarify how to add a site, test Analytics consent and verify the first visit in Setup or on the dashboard.
+
 # v0.1.3
 ## 12/10/2026
 

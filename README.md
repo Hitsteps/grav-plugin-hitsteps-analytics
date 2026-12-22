@@ -9,7 +9,7 @@ This plugin adds the Hitsteps tracker to your public Grav pages. It works with G
 1. From your Grav installation root, extract the ZIP into `user/plugins/`:
 
    ```sh
-   unzip -o hitsteps-analytics-0.1.3.zip -d user/plugins/
+   unzip -o hitsteps-analytics-0.1.4.zip -d user/plugins/
    ```
 
 2. Create `user/config/plugins/hitsteps-analytics.yaml` with this starting configuration. Tracking stays off until you switch it on:
@@ -25,9 +25,16 @@ This plugin adds the Hitsteps tracker to your public Grav pages. It works with G
 
 ## Start tracking
 
-1. [Start your free Hitsteps account](https://www.hitsteps.com/register.php?utm_source=grav&utm_medium=plugin&utm_campaign=grav_plugin_signup) (it includes a 7-day Pro trial, no credit card needed), add your site and copy its tracking code.
+1. [Create a Hitsteps account](https://www.hitsteps.com/register.php?utm_source=grav&utm_medium=plugin&utm_campaign=grav_plugin_signup), add your site and copy its tracking code. During Hitsteps Setup the code is on the tracking-code step for your site; the Tracking Code section of your site settings also shows it.
 2. In `user/config/plugins/hitsteps-analytics.yaml`, set `tracking_enabled: true` and paste your 32-character site code into `tracking_code`. The complete tracking code or a code with its optional five-character suffix works too.
 3. Run `bin/grav clearcache`. Hitsteps can now record visits to eligible public pages.
+4. Open an eligible public page on your site in a private window. If Grav Consent prompts you, allow Analytics for your own test visit and reload the page. Refusing Analytics keeps tracking off. You may find an `edgecdnplus.com` reference in the page source, but that reference can be inert and does not confirm that the script loaded or that a visit was counted.
+5. Check your test visit according to your account status:
+   - If your direct signup is still pending trial confirmation and you signed up within the last seven days, return to the tracking-code step in Setup. "First visit recorded" confirms that Hitsteps counted a visit.
+   - If those seven days have elapsed and your trial is still pending, choose a plan and add a card to start your 7-day trial, then make a fresh eligible visit and check it on the live dashboard.
+   - If your account already has dashboard access, look for your test visit on the live dashboard.
+
+To open the dashboard for a pending direct signup, choose a plan and add a card to start your 7-day trial.
 
 To keep the tracker off certain public pages, list their paths in `exclude_paths`, without the leading slash, for example `account`. Admin pages never load the tracker, and pages that already contain the Hitsteps script do not get a second copy.
 
