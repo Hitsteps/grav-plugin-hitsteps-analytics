@@ -1,3 +1,10 @@
+# v0.1.5
+## 12/25/2026
+
+1. [](#bugfix)
+    * With Cloudflare Rocket Loader and Grav Consent in `dynamic` render mode, count visitors who have already allowed Analytics and leave the page quickly.
+    * Without Grav Consent, load the tracking script directly instead of through Rocket Loader.
+
 # v0.1.4
 ## 12/22/2026
 

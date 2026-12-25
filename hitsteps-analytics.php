@@ -63,12 +63,13 @@ class HitstepsAnalyticsPlugin extends Plugin
                 if ($service && $service->source === Service::SOURCE_PLUGIN && $service->owner === self::SERVICE_ID) {
                     // Keep the service ID stable on every route, including the decision endpoint.
                     // Add its script only after this page has passed the existing loader checks.
+                    $dynamic = $this->grav['config']->get('plugins.consent.render_mode') === 'dynamic';
                     $services->remove(self::SERVICE_ID);
-                    $services->add(self::SERVICE_ID, self::consentService($url));
+                    $services->add(self::SERVICE_ID, self::consentService($url, $dynamic));
 
                     // Dynamic Consent can emit an executable tag on the server for returning opt-ins.
                     // Prevent a shared cache from serving that response to another visitor.
-                    if ($page && $this->grav['config']->get('plugins.consent.render_mode') === 'dynamic') {
+                    if ($page && $dynamic) {
                         $page->cacheControl('private, no-store');
                     }
                 }
@@ -76,9 +77,19 @@ class HitstepsAnalyticsPlugin extends Plugin
             return;
         }
 
-        $this->grav['assets']->addJs(
-            $url,
-            ['group' => 'head', 'loading' => 'async', 'pipeline' => false, 'timestamp' => false]
+        // Cloudflare Rocket Loader honors data-cfasync only before src, and addJs() always prints src
+        // first. An inline asset prints its attributes in the given order; browsers ignore the comment
+        // inside a script element that has a src.
+        $this->grav['assets']->addInlineJs(
+            '/* Hitsteps Analytics */',
+            [
+                'group' => 'head',
+                'data-cfasync' => 'false',
+                'src' => $url,
+                'loading' => 'async',
+                'pipeline' => false,
+                'timestamp' => false,
+            ]
         );
     }
 
@@ -88,8 +99,22 @@ class HitstepsAnalyticsPlugin extends Plugin
         return empty($settings['tracking_enabled']) ? null : self::normalizeCode($settings['tracking_code'] ?? '');
     }
 
-    private static function consentService(?string $url = null): array
+    private static function consentService(?string $url = null, bool $dynamic = false): array
     {
+        $scripts = [];
+        if ($url !== null && $dynamic) {
+            // Consent prints 'src' before any other attribute, where Cloudflare Rocket Loader ignores the
+            // opt-out. An inline script prints its attributes in the given order; browsers ignore the comment
+            // inside a script element that has a src. Dynamic mode prints nothing before the grant.
+            $scripts = [[
+                'inline' => '/* Hitsteps Analytics */',
+                'attrs' => ['data-cfasync' => 'false', 'src' => $url, 'async' => 'async'],
+            ]];
+        } elseif ($url !== null) {
+            // Cached mode prints the tag before a decision, so it must never carry a real src attribute.
+            $scripts = [['src' => $url, 'async' => true]];
+        }
+
         return [
             'category' => 'analytics',
             'name' => 'Hitsteps Analytics',
@@ -97,7 +122,7 @@ class HitstepsAnalyticsPlugin extends Plugin
             'provider' => 'Hitsteps',
             'privacy_url' => 'https://www.hitsteps.com/privacy.php',
             'owner' => self::SERVICE_ID,
-            'scripts' => $url === null ? [] : [['src' => $url, 'async' => true]],
+            'scripts' => $scripts,
         ];
     }
 

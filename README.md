@@ -9,7 +9,7 @@ This plugin adds the Hitsteps tracker to your public Grav pages. It works with G
 1. From your Grav installation root, extract the ZIP into `user/plugins/`:
 
    ```sh
-   unzip -o hitsteps-analytics-0.1.4.zip -d user/plugins/
+   unzip -o hitsteps-analytics-0.1.5.zip -d user/plugins/
    ```
 
 2. Create `user/config/plugins/hitsteps-analytics.yaml` with this starting configuration. Tracking stays off until you switch it on:

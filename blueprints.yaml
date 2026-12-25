@@ -1,7 +1,7 @@
 name: Hitsteps Analytics
 type: plugin
 slug: hitsteps-analytics
-version: 0.1.4
+version: 0.1.5
 description: Add the Hitsteps visitor analytics tag to public Grav pages.
 icon: line-chart
 author:
