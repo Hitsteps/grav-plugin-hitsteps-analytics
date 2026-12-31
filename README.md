@@ -35,12 +35,9 @@ This plugin adds the Hitsteps tracker to your public Grav pages. It works with G
 2. In `user/config/plugins/hitsteps-analytics.yaml`, set `tracking_enabled: true` and paste your 32-character site code into `tracking_code`. The complete tracking code or a code with its optional five-character suffix works too.
 3. Run `bin/grav clearcache`. Hitsteps can now record visits to eligible public pages.
 4. Open an eligible public page on your site in a private window. If Grav Consent prompts you, allow Analytics for your own test visit and reload the page. Refusing Analytics keeps tracking off. You may find an `edgecdnplus.com` reference in the page source, but that reference can be inert and does not confirm that the script loaded or that a visit was counted.
-5. Check your test visit according to your account status:
-   - If your direct signup is still pending trial confirmation and you signed up within the last seven days, return to the tracking-code step in Setup. "First visit recorded" confirms that Hitsteps counted a visit.
-   - If those seven days have elapsed and your trial is still pending, choose a plan and confirm a card to start your 7-day trial, then make a fresh eligible visit and check it on the live dashboard.
-   - If your account already has dashboard access, look for your test visit on the live dashboard.
-
-To open the dashboard for a pending direct signup, choose a plan and confirm a card to start your 7-day trial. Billing starts after the trial unless you cancel before it ends.
+5. Check your test visit:
+   - If your reports are not open yet, go to the tracking-code step in Setup and look under "Verify installation" for "First visit recorded". Within seven days of signup, this status confirms your visit was accepted. "Code found" alone means it is still waiting for a visit.
+   - If your account has dashboard access, open the live dashboard and check "Recent Pageviews" for your test visit.
 
 To keep the tracker off certain public pages, list their paths in `exclude_paths`, without the leading slash, for example `account`. Admin pages never load the tracker, and pages that already contain the Hitsteps script do not get a second copy.
 
